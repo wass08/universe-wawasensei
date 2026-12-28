@@ -4,3 +4,4 @@ captures
 review/tmp
 *.log
 assets-src
+.vercel
