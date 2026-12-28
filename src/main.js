@@ -35,6 +35,7 @@ const loading = document.querySelector('#loading'), statusText = document.queryS
 const pause = ms => new Promise(r => setTimeout(r, ms));
 let stopped = false;
 function progress(k) {
+  if (stopped) return; // other downloads may still be running after a failure
   const percent = Math.round(k * 100);
   track.firstElementChild.style.transform = `scaleX(${k})`;
   track.setAttribute('aria-valuenow', percent);
