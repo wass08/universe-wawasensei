@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>make me a universe, make no mistakes</title>
+  <meta name="description" content="One prompt, one universe. From the Big Bang to a galaxy, Earth, New York at night and back to the prompt, in real time in your browser.">
+  <link rel="canonical" href="https://universe.wawasensei.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Wawa Sensei">
+  <meta property="og:url" content="https://universe.wawasensei.dev/">
+  <meta property="og:title" content="make me a universe, make no mistakes">
+  <meta property="og:description" content="One prompt, one universe. From the Big Bang to a galaxy, Earth, New York at night and back to the prompt, in real time in your browser.">
+  <meta property="og:image" content="https://universe.wawasensei.dev/og-1200x630.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A spiral galaxy with the words: make me a universe">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="make me a universe, make no mistakes">
+  <meta name="twitter:description" content="One prompt, one universe. From the Big Bang to a galaxy, Earth, New York at night and back to the prompt, in real time in your browser.">
+  <meta name="twitter:image" content="https://universe.wawasensei.dev/og-1200x630.jpg">
+  <meta name="twitter:image:alt" content="A spiral galaxy with the words: make me a universe">
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="/fonts/Inter-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <main id="app" data-testid="stage" data-ready="false">
+    <div id="prompt" data-testid="prompt" aria-label="make me a universe, make no mistakes"></div>
+  </main>
+  <!-- Everything below sits around the scene. Capture mode and ?ui=0 hide it. -->
+  <section id="loading" data-testid="loading">
+    <div class="box">
+      <p id="status" data-testid="status" role="status">Loading the universe</p>
+      <div class="track" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+      <a class="retry" data-testid="retry" href="./">Try again</a>
+      <noscript>This page needs JavaScript.</noscript>
+    </div>
+  </section>
+  <p id="note" data-testid="webgl-note" hidden>WebGPU isn't available in this browser, so this is the WebGL version.</p>
+  <details id="credits" data-testid="credits">
+    <summary data-testid="credits-toggle">Credits</summary>
+    <p>Nebula: NASA, ESA, CSA, STScI. Earth: NASA, Solar System Scope (CC BY 4.0). City: NYC Open Data. <a href="/credits.txt">Sources and licences</a></p>
+  </details>
+  <script>
+    // Plain script, so even a browser that can't run the module below gets a message.
+    window.failed = function (message) {
+      var box = document.getElementById('loading');
+      document.getElementById('status').textContent = message;
+      box.hidden = false;
+      box.className = 'failed';
+      document.getElementById('note').hidden = true;
+    };
+    addEventListener('error', function (e) {
+      if (document.getElementById('app').getAttribute('data-ready') !== 'true' && (e.message || (e.target && e.target.tagName === 'SCRIPT')))
+        failed('This 3D scene could not start here. Try the latest Chrome, Edge or Safari.');
+    }, true);
+  </script>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

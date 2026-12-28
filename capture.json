@@ -1,0 +1,17 @@
+{
+  "project": "universe-prompt-v4",
+  "fps": 60,
+  "controls": {
+    "exposure": { "type": "number", "default": 1, "min": 0.2, "max": 3, "description": "Overall brightness. The page's own prompt text is not affected." },
+    "grain": { "type": "number", "default": 1, "min": 0, "max": 3, "description": "Film grain. 0 turns it off." },
+    "blur": { "type": "number", "default": 1, "min": 0, "max": 3, "description": "Camera motion blur. 0 turns it off." },
+    "showPrompt": { "type": "boolean", "default": true, "description": "Show the prompt, on the page and on the monitor. false gives a clean plate." },
+    "timeOffset": { "type": "number", "default": 0, "min": 0, "max": 60, "description": "Sequence second shown at frame 0. The sequence loops every 16 s." }
+  },
+  "beats": { "typing starts": 0.3, "send": 1.44, "black": 1.68, "bang": 2, "galaxy, dive starts": 6.4, "through the star": 8.2, "Earth readable": 9.1, "through the clouds": 11, "through the window": 13.5, "person": 14, "screen fills the frame": 15.6, "loop end": 16 },
+  "shots": [
+    { "id": "loop", "description": "The full loop. Frame 960 is frame 0 again.", "duration": 16, "aspect": ["16:9", "1:1", "4:5", "9:16"], "params": {} },
+    { "id": "sequence", "description": "Same as loop, under the name used in V1 and V2.", "duration": 16, "aspect": ["16:9", "1:1", "4:5", "9:16"], "params": {} },
+    { "id": "universe-only", "description": "From just before the bang to the monitor, no prompt.", "duration": 13.6, "aspect": ["16:9", "1:1", "4:5", "9:16"], "params": { "showPrompt": false, "timeOffset": 1.9 } }
+  ]
+}

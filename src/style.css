@@ -1,0 +1,85 @@
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+}
+/* Only for the code on the 3D side screens. */
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/JetBrainsMono.ttf') format('truetype');
+  font-weight: 100 800;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: #000; overflow: hidden; }
+#app { position: fixed; inset: 0; container-type: size; overflow: hidden; background: #000; }
+#app canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+/* Design kit, prompt window A. --k is one pixel of the kit's 1920 x 1080 (or 1080 x 1920) frame.
+   Two choices of ours: the window is centred and 13% larger, since nothing sits below it here,
+   and the prompt is 76 px instead of 58 so it reads on a phone. */
+#prompt {
+  --k: min(100cqw / 1700, 100cqh / 800); --width: 1420; --bar: 60; --dot: 16; --title: 28; --text: 76; --line: 108;
+  position: absolute; inset: 0; display: grid; place-content: center; transform-origin: 0 0; background-color: #07060d;
+  font: 600 16px/1.2 'Inter', system-ui, sans-serif; letter-spacing: -.005em;
+  color: rgb(244 243 250 / .68); white-space: pre; pointer-events: none;
+}
+#prompt .window {
+  width: calc(var(--width) * var(--k)); overflow: hidden; background-color: #15131f;
+  border: calc(2 * var(--k)) solid rgb(244 243 250 / .18); border-radius: calc(16 * var(--k));
+  box-shadow: 0 calc(50 * var(--k)) calc(130 * var(--k)) rgb(4 3 9 / .75), 0 calc(10 * var(--k)) calc(30 * var(--k)) rgb(4 3 9 / .5);
+}
+#prompt .bar {
+  position: relative; height: calc(var(--bar) * var(--k)); display: grid; place-content: center;
+  background-color: #1d1a29; border-bottom: calc(2 * var(--k)) solid rgb(244 243 250 / .09);
+}
+#prompt .title { font-size: calc(var(--title) * var(--k)); }
+#prompt .dots { position: absolute; left: calc(var(--bar) * .42 * var(--k)); top: 0; bottom: 0; display: flex; align-items: center; gap: calc(var(--dot) * .7 * var(--k)); }
+#prompt .dots i { width: calc(var(--dot) * var(--k)); height: calc(var(--dot) * var(--k)); border-radius: 50%; background-color: rgb(244 243 250 / .3); }
+#prompt .body { padding: calc(36 * var(--k)) calc(40 * var(--k)) calc(40 * var(--k)); }
+#prompt .ask { font-size: calc(40 * var(--k)); margin: 0 0 calc(28 * var(--k)) calc(8 * var(--k)); }
+#prompt .input {
+  padding: calc(30 * var(--k)) calc(36 * var(--k)) calc(26 * var(--k)) calc(40 * var(--k));
+  background-color: #211e2f; border: calc(2 * var(--k)) solid rgb(244 243 250 / .18); border-radius: calc(14 * var(--k));
+}
+#prompt .text { font-size: calc(var(--text) * var(--k)); letter-spacing: -.012em; color: #f4f3fa; }
+#prompt .line { height: calc(var(--line) * var(--k)); line-height: calc(var(--line) * var(--k)); }
+#prompt .tools { display: flex; align-items: center; justify-content: space-between; margin-top: calc(14 * var(--k)); }
+#prompt svg { display: block; fill: none; }
+#prompt .plus { width: calc(48 * var(--k)); height: calc(48 * var(--k)); stroke: rgb(244 243 250 / .68); stroke-width: 2.6; }
+#prompt .arrow { width: calc(43 * var(--k)); height: calc(43 * var(--k)); stroke: #07060d; stroke-width: 3.2; }
+#prompt .send { width: calc(76 * var(--k)); height: calc(76 * var(--k)); display: grid; place-content: center; border-radius: calc(12 * var(--k)); background-color: #f4f3fa; }
+#prompt .caret { display: inline-block; position: relative; width: 0; height: 1.12em; vertical-align: -.2em; }
+#prompt .caret i { position: absolute; left: .05em; top: 0; bottom: 0; width: .09em; background: #f4f3fa; }
+
+/* The kit's vertical layout. */
+@container (max-aspect-ratio: 1/1) {
+  #prompt .window { --k: min(100cqw / 1080, 100cqh / 700); --width: 952; --bar: 68; --dot: 18; --title: 32; --text: 84; --line: 116; }
+  #prompt .body { padding: calc(24 * var(--k)); }
+  #prompt .ask, #prompt .plus { display: none; }
+  #prompt .input { padding: calc(22 * var(--k)) calc(28 * var(--k)) calc(24 * var(--k)) calc(32 * var(--k)); }
+  #prompt .tools { justify-content: flex-end; }
+}
+/* Around the scene: loading, messages, credits. */
+[hidden] { display: none !important; }
+#loading {
+  position: fixed; inset: 0; z-index: 1; display: grid; place-content: center; justify-items: center; padding: 24px; background: #07060d;
+  color: #f4f3fa; font: 600 16px/1.5 'Inter', system-ui, sans-serif; text-align: center;
+}
+#loading .box { width: min(420px, 100vw - 48px); }
+#loading .track { height: 3px; margin-top: 16px; border-radius: 2px; overflow: hidden; background: rgb(244 243 250 / .16); }
+#loading .track i { display: block; height: 100%; background: #f4f3fa; transform: scaleX(0); transform-origin: 0 0; }
+#loading .retry { display: none; margin-top: 16px; padding: 10px 18px; border-radius: 10px; background: #f4f3fa; color: #07060d; text-decoration: none; }
+#loading.failed { place-content: end center; padding-bottom: max(12vh, 72px); background: linear-gradient(transparent 35%, #07060d 92%), #000 url('/fallback.jpg') center / cover; }
+#loading.failed .track { display: none; }
+#loading.failed .retry { display: inline-block; }
+#note, #credits { position: fixed; z-index: 2; font: 600 12px/1.5 'Inter', system-ui, sans-serif; color: #f4f3fa; text-shadow: 0 0 4px #000; }
+#note { left: 24px; right: 24px; bottom: max(40px, env(safe-area-inset-bottom)); text-align: center; opacity: .8; pointer-events: none; }
+#credits { left: max(12px, env(safe-area-inset-left)); bottom: max(8px, env(safe-area-inset-bottom)); max-width: min(560px, 100vw - 24px); }
+#credits summary { width: max-content; padding: 6px 4px; list-style: none; cursor: pointer; opacity: .45; }
+#credits summary::-webkit-details-marker { display: none; }
+#credits summary:hover, #credits[open] summary { opacity: 1; }
+#credits[open] { display: flex; flex-direction: column-reverse; }
+#credits p { padding: 10px 12px; border-radius: 10px; background: rgb(7 6 13 / .88); text-shadow: none; }
+#credits a { color: inherit; }
+body.capture > :not(#app), body.bare > :is(#note, #credits) { display: none !important; }
+body.capture, body.capture * { cursor: none; }
